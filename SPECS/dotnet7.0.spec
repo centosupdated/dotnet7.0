@@ -1,4 +1,4 @@
-%bcond_without bootstrap
+%bcond_with bootstrap
 
 # LTO triggers a compilation error for a source level issue.  Given that LTO should not
 # change the validity of any given source and the nature of the error (undefined enum), I
@@ -6,23 +6,21 @@
 # until that's done, disable LTO.  This has to happen before setting the flags below.
 %define _lto_cflags %{nil}
 
-%global host_version 7.0.0-rc.2.22472.3
-%global runtime_version 7.0.0-rc.2.22472.3
-%global aspnetcore_runtime_version 7.0.0-rc.2.22476.2
-%global sdk_version 7.0.100-rc.2.22511.1
-#%%global sdk_version 7.0.100-rc.2.22517.1
+%global host_version 7.0.0
+%global runtime_version 7.0.0
+%global aspnetcore_runtime_version 7.0.0
+%global sdk_version 7.0.100
 %global sdk_feature_band_version %(echo %{sdk_version} | cut -d '-' -f 1 | sed -e 's|[[:digit:]][[:digit:]]$|00|')
-%global templates_version 7.0.0-rc.2.22476.2
+%global templates_version %{runtime_version}
 #%%global templates_version %%(echo %%{runtime_version} | awk 'BEGIN { FS="."; OFS="." } {print $1, $2, $3+1 }')
 
-%global host_rpm_version 7.0.0
-%global runtime_rpm_version 7.0.0
-%global aspnetcore_runtime_rpm_version 7.0.0
-%global sdk_rpm_version 7.0.100
+%global host_rpm_version %{host_version}
+%global runtime_rpm_version %{runtime_version}
+%global aspnetcore_runtime_rpm_version %{aspnetcore_runtime_version}
+%global sdk_rpm_version %{sdk_version}
 
 # upstream can update releases without revving the SDK version so these don't always match
-#%%global upstream_tag v%%{sdk_version}
-%global upstream_tag v7.0.100-rc.2.22477.23
+%global upstream_tag v%{sdk_version}
 
 %if 0%{?fedora} || 0%{?rhel} < 8
 %global use_bundled_libunwind 0
@@ -34,17 +32,17 @@
 %global use_bundled_libunwind 1
 %endif
 
-%ifarch x86_64
-%global runtime_arch x64
-%endif
 %ifarch aarch64
 %global runtime_arch arm64
+%endif
+%ifarch ppc64le
+%global runtime_arch ppc64le
 %endif
 %ifarch s390x
 %global runtime_arch s390x
 %endif
-%ifarch ppc64le
-%global runtime_arch ppc64le
+%ifarch x86_64
+%global runtime_arch x64
 %endif
 
 %global mono_archs s390x ppc64le
@@ -53,13 +51,13 @@
 
 Name:           dotnet7.0
 Version:        %{sdk_rpm_version}
-Release:        0.4.rc2%{?dist}
+Release:        1%{?dist}
 Summary:        .NET Runtime and SDK
 License:        MIT and ASL 2.0 and BSD and LGPLv2+ and CC-BY and CC0 and MS-PL and EPL-1.0 and GPL+ and GPLv2 and ISC and OFL and zlib
 URL:            https://github.com/dotnet/
 
 %if %{with bootstrap}
-# The source is generated on a Fedora box via:
+# The source is generated on a RHEL box via:
 # ./build-dotnet-tarball --bootstrap %%{upstream_tag}
 Source0:        dotnet-%{upstream_tag}-x64-bootstrap.tar.xz
 # Generated via ./build-arm64-bootstrap-tarball
@@ -69,7 +67,7 @@ Source2:        dotnet-ppc64le-prebuilts-2022-10-21.tar.gz
 # Generated manually, same pattern as the arm64 tarball
 Source3:        dotnet-s390x-prebuilts-2022-10-12.tar.gz
 %else
-# The source is generated on a Fedora box via:
+# The source is generated on a RHEL box via:
 # ./build-dotnet-tarball %%{upstream_tag}
 Source0:        dotnet-%{upstream_tag}.tar.gz
 %endif
@@ -77,26 +75,20 @@ Source0:        dotnet-%{upstream_tag}.tar.gz
 Source10:       check-debug-symbols.py
 Source11:       dotnet.sh.in
 
-# https://github.com/dotnet/runtime/pull/76916
-Patch1:         runtime-76916-mono-s390x-opcheckthis.patch
-# https://github.com/microsoft/vstest/pull/4028
-Patch2:         vstest-4028-ppc64le.patch
-# https://github.com/microsoft/vstest/pull/4066
-Patch3:         vstest-4066-s390x-ppc64le.patch
-# https://github.com/dotnet/installer/pull/14631
-Patch4:         installer-14631-ppc64le.patch
 # https://github.com/dotnet/installer/pull/14792
-Patch5:         installer-14792-mono.patch
+Patch1:         installer-14792-mono.patch
 # https://github.com/dotnet/aspnetcore/pull/44583
-Patch6:         aspnetcore-44583-ppc64le-crossgen.patch
+Patch2:         aspnetcore-44583-ppc64le-crossgen.patch
 # https://github.com/dotnet/runtime/pull/77269
-Patch7:         runtime-77269-mono-ppc64le-opcheckthis.patch
+Patch3:         runtime-77269-mono-ppc64le-opcheckthis.patch
 # https://github.com/dotnet/runtime/pull/77270
-Patch8:         runtime-77270-ppc64le-fsharp-crash.patch
+Patch4:         runtime-77270-ppc64le-fsharp-crash.patch
 # https://github.com/dotnet/runtime/pull/77308
-Patch9:         runtime-77308-ppc64le-delegate.patch
+Patch5:         runtime-77308-ppc64le-delegate.patch
 # Disable apphost; there's no net6.0 apphost for ppc64le
-Patch10:        roslyn-analyzers-ppc64le-apphost.patch
+Patch6:         roslyn-analyzers-ppc64le-apphost.patch
+# https://github.com/dotnet/runtime/pull/77682
+Patch7:         runtime-77682-mono-cgruop-min-memory.patch
 
 
 
@@ -128,6 +120,9 @@ BuildRequires:  libunwind-devel
 %ifarch aarch64
 BuildRequires:  lld
 %endif
+# if the build ever crashes, then having lldb installed might help the
+# runtime generate a backtrace for the crash
+BuildRequires:  lldb
 BuildRequires:  llvm
 BuildRequires:  lttng-ust-devel
 BuildRequires:  make
@@ -422,9 +417,6 @@ popd
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
 
 # Fix bad hardcoded path in build
 sed -i 's|/usr/share/dotnet|%{_libdir}/dotnet|' src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
@@ -489,11 +481,6 @@ export COMPlus_LTTng=0
 # name signing. See https://github.com/dotnet/runtime/issues/67304
 # https://gitlab.com/redhat/centos-stream/rpms/openssl/-/commit/78fb78d30755ae18fdaef28ef392f4e67c662ff6
 export OPENSSL_ENABLE_SHA1_SIGNATURES=1
-%endif
-
-%if 0%{?rhel}
-# See https://github.com/dotnet/source-build/issues/2991
-export DOTNET_NUGET_SIGNATURE_VERIFICATION=false
 %endif
 
 VERBOSE=1 ./build.sh \
@@ -651,6 +638,10 @@ export COMPlus_LTTng=0
 
 
 %changelog
+* Wed Nov 02 2022 Omair Majid <omajid@redhat.com> - 7.0.100-1
+- Update to .NET SDK 7.0.100 and Runtime 7.0.0
+- Resolves: RHBZ#2137943
+
 * Mon Oct 24 2022 Omair Majid <omajid@redhat.com> - 7.0.100-0.4.rc2
 - Enable ppc64le builds
 - Related: RHBZ#2134642
