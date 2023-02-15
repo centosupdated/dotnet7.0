@@ -6,10 +6,10 @@
 # until that's done, disable LTO.  This has to happen before setting the flags below.
 %define _lto_cflags %{nil}
 
-%global host_version 7.0.2
-%global runtime_version 7.0.2
+%global host_version 7.0.3
+%global runtime_version 7.0.3
 %global aspnetcore_runtime_version %{runtime_version}
-%global sdk_version 7.0.102
+%global sdk_version 7.0.103
 %global sdk_feature_band_version %(echo %{sdk_version} | cut -d '-' -f 1 | sed -e 's|[[:digit:]][[:digit:]]$|00|')
 %global templates_version %{runtime_version}
 #%%global templates_version %%(echo %%{runtime_version} | awk 'BEGIN { FS="."; OFS="." } {print $1, $2, $3+1 }')
@@ -75,10 +75,8 @@ Source0:        dotnet-%{upstream_tag}.tar.gz
 Source10:       check-debug-symbols.py
 Source11:       dotnet.sh.in
 
-# https://github.com/dotnet/installer/pull/14792
-Patch1:         installer-14792-mono.patch
 # Disable apphost; there's no net6.0 apphost for ppc64le
-Patch2:         roslyn-analyzers-ppc64le-apphost.patch
+Patch1:         roslyn-analyzers-ppc64le-apphost.patch
 
 
 %if 0%{?fedora} || 0%{?rhel} >= 8
@@ -400,7 +398,6 @@ popd
 %endif
 
 %patch1 -p1
-%patch2 -p1
 
 # Fix bad hardcoded path in build
 sed -i 's|/usr/share/dotnet|%{_libdir}/dotnet|' src/runtime/src/native/corehost/hostmisc/pal.unix.cpp
@@ -621,6 +618,10 @@ export COMPlus_LTTng=0
 
 
 %changelog
+* Fri Feb 03 2023 Omair Majid <omajid@redhat.com> - 7.0.103-1
+- Update to .NET SDK 7.0.103 and Runtime 7.0.3
+- Resolves: RHBZ#2166776
+
 * Mon Dec 19 2022 Omair Majid <omajid@redhat.com> - 7.0.102-1
 - Update to .NET SDK 7.0.102 and Runtime 7.0.2
 - Resolves: RHBZ#2154468
