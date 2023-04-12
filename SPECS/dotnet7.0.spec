@@ -6,10 +6,10 @@
 # until that's done, disable LTO.  This has to happen before setting the flags below.
 %define _lto_cflags %{nil}
 
-%global host_version 7.0.4
-%global runtime_version 7.0.4
+%global host_version 7.0.5
+%global runtime_version 7.0.5
 %global aspnetcore_runtime_version %{runtime_version}
-%global sdk_version 7.0.104
+%global sdk_version 7.0.105
 %global sdk_feature_band_version %(echo %{sdk_version} | cut -d '-' -f 1 | sed -e 's|[[:digit:]][[:digit:]]$|00|')
 %global templates_version %{runtime_version}
 #%%global templates_version %%(echo %%{runtime_version} | awk 'BEGIN { FS="."; OFS="." } {print $1, $2, $3+1 }')
@@ -618,6 +618,10 @@ export COMPlus_LTTng=0
 
 
 %changelog
+* Fri Mar 31 2023 Omair Majid <omajid@redhat.com> - 7.0.105-1
+- Update to .NET SDK 7.0.105 and Runtime 7.0.5
+- Resolves: RHBZ#2183592
+
 * Thu Mar 02 2023 Omair Majid <omajid@redhat.com> - 7.0.104-1
 - Update to .NET SDK 7.0.104 and Runtime 7.0.4
 - Resolves: RHBZ#2175027
