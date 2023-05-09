@@ -51,7 +51,7 @@
 
 Name:           dotnet7.0
 Version:        %{sdk_rpm_version}
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        .NET Runtime and SDK
 License:        MIT and ASL 2.0 and BSD and LGPLv2+ and CC-BY and CC0 and MS-PL and EPL-1.0 and GPL+ and GPLv2 and ISC and OFL and zlib
 URL:            https://github.com/dotnet/
@@ -618,25 +618,29 @@ export COMPlus_LTTng=0
 
 
 %changelog
-* Fri Mar 31 2023 Omair Majid <omajid@redhat.com> - 7.0.105-1
+* Wed Apr 12 2023 Omair Majid <omajid@redhat.com> - 7.0.105-2
 - Update to .NET SDK 7.0.105 and Runtime 7.0.5
-- Resolves: RHBZ#2183592
+- Resolves: RHBZ#2183591
 
-* Thu Mar 02 2023 Omair Majid <omajid@redhat.com> - 7.0.104-1
+* Tue Mar 28 2023 Omair Majid <omajid@redhat.com> - 7.0.104-2
+- Bump Release
+- Related: RHBZ#2175025
+
+* Mon Mar 20 2023 Omair Majid <omajid@redhat.com> - 7.0.104-1
 - Update to .NET SDK 7.0.104 and Runtime 7.0.4
-- Resolves: RHBZ#2175027
+- Resolves: RHBZ#2175025
 
-* Fri Feb 03 2023 Omair Majid <omajid@redhat.com> - 7.0.103-1
+* Fri Mar 10 2023 Omair Majid <omajid@redhat.com> - 7.0.103-1
 - Update to .NET SDK 7.0.103 and Runtime 7.0.3
-- Resolves: RHBZ#2166776
+- Resolves: RHBZ#2166773
 
-* Mon Dec 19 2022 Omair Majid <omajid@redhat.com> - 7.0.102-1
+* Thu Mar 09 2023 Omair Majid <omajid@redhat.com> - 7.0.102-1
 - Update to .NET SDK 7.0.102 and Runtime 7.0.2
-- Resolves: RHBZ#2154468
+- Resolves: RHBZ#2154465
 
-* Wed Dec 07 2022 Omair Majid <omajid@redhat.com> - 7.0.101-1
+* Wed Jan 11 2023 Omair Majid <omajid@redhat.com> - 7.0.101-2
 - Update to .NET SDK 7.0.101 and Runtime 7.0.1
-- Resolves: RHBZ#2150152
+- Resolves: RHBZ#2150150
 
 * Wed Nov 09 2022 Omair Majid <omajid@redhat.com> - 7.0.100-1
 - Update to .NET 7 GA release
